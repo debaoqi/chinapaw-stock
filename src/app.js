@@ -43,9 +43,37 @@ function measureBottomSpace(){const sc=$('#screen');if(!sc?.getBoundingClientRec
 function measureBottomSpaceValue(){const sc=$('#screen');if(!sc?.getBoundingClientRect)return;const rect=sc.getBoundingClientRect();let overlap=0;document.querySelectorAll('#navwrap .tnav,#fixed .bbar').forEach(bar=>{const r=bar.getBoundingClientRect();if(r.height&&r.top>rect.top+rect.height/2&&r.left<rect.right&&r.right>rect.left)overlap=Math.max(overlap,rect.bottom-r.top)});sc.style.setProperty('--bottom-ui-height',Math.ceil(Math.max(0,overlap))+'px')}
 addEventListener('resize',()=>requestAnimationFrame(measureBottomSpaceValue));
 /* 标题一律一行：放不下时先缩小字号（最多到 65%），仍放不下才用省略号（与 ChinaPaw v4.3.2 相同） */
-function fitText(){decorateActions();$$('#screen .hero,#screen .sc .t,#screen .stat .n,#screen .wtile .b,#screen .fit,#screen .ptitle,.seg button,.rolebtn,.badge').forEach(e=>{if(!e.offsetParent)return;e.style.fontSize='';const cs=parseFloat(getComputedStyle(e).fontSize);let f=cs,i=0;
+/* Shared horizontal navigation cards: readable in Chinese, English and large text. */
+function entryDescription(action){const route=(String(action).match(/(?:go|tab)\('([^']+)'/)||[])[1];const copy={
+ so_new:['选客户 → 加商品 → 提交','Customer → items → submit'],
+ docs:['查看订单进度与待审批单据','Order progress and approvals'],
+ po_new:['选供应商 → 加商品 → 下单','Supplier → items → place order'],
+ stock:['查询商品、批次与可用数量','Items, batches and availability'],
+ recv_pick:['登记到货 → 核对 → 审批入库','Register arrivals → check → receive'],
+ take:['录入实盘数量 → 提交复核','Count quantities → submit for review'],
+ fin:['收付款、核对与财务审批','Receipts, payments and financial reviews'],
+ logi:['查看发货、在途与签收状态','Dispatch, transit and delivery status'],
+ m_partners:['新增申请、联系信息与往来档案','Requests, contacts and partner records'],
+ m_products:['商品信息、条码与价格申请','Item details, barcodes and price requests'],
+ att:['上班、下班与外勤拜访打卡','Clock in, clock out and record field visits'],
+ att_stats:['查看出勤、请假与考勤审核','View attendance, leave and corrections'],
+ report:['查看日/月销量与业务统计','Daily/monthly sales and business totals'],
+ exp:['提交费用凭证 → 审批 → 付款','Submit receipts → review → payment'],
+ policy_requests:['客户、价格、人员与费用申请','Customer, price, staff and expense requests'],
+ business_control:['应收应付、价格与库存业务','Receivables, payables, pricing and stock'],
+ stock_requests:['提交期初库存 → 审批 → 入库','Request opening stock → review → receive'],
+ mgmt:['按权限管理账号与公司设置','Accounts and company settings'],
+ grns:['查看入库批号与审批进度','View receipt batches and approval progress'],
+ pr_new:['关联采购入库单 → 退货申请','Link a goods receipt → request return'],
+ sr_new:['关联销售订单 → 退货申请','Link a sales order → request return'],
+ import_data:['上传表格 → 预览与校验','Upload a spreadsheet → preview and validate'],
+ vehicles:['拍摄铭牌 → 核对车辆信息','Capture a vehicle label → check details']};
+ return copy[route]?L(...copy[route]):/scanLookup/.test(action)?L('扫描条码 → 查看商品库存','Scan a barcode → check stock'):''}
+function entryCard(bg,icon,title,sub,action,fg){const ink=fg||(/gold|#f2b705/i.test(bg)?'#161616':'#fff');return `<button type="button" class="wtile entry-card" style="background:${bg};color:${ink}" onclick="${action}"><span class="wti">${ic(icon,22)}</span><span class="entry-copy"><span class="b">${title}</span>${sub||entryDescription(action)?`<span class="wsub">${sub||entryDescription(action)}</span>`:''}</span><span class="go entry-arrow" aria-hidden="true">${ic('arrow',18)}</span></button>`}
+function normalizeEntryCards(){document.querySelectorAll('#screen .wtile,#sheet .wtile').forEach(card=>{if(!card.querySelector(':scope > .entry-arrow,:scope > .go')){const arrow=document.createElement('span');arrow.className='go entry-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML=ic('arrow',18);card.appendChild(arrow)}})}
+function fitText(){decorateActions();$$('#screen .hero,#screen .sc .t,#screen .stat .n,#screen .wtile .b,#screen .fit,#screen .ptitle,.seg button,.rolebtn,.badge').forEach(e=>{if(!e.offsetParent)return;if(e.closest('.wtile,.sc,.wcard,.control-row')){e.style.fontSize='';e.style.whiteSpace='normal';e.style.overflow='visible';return}e.style.fontSize='';const cs=parseFloat(getComputedStyle(e).fontSize);let f=cs,i=0;
   e.style.whiteSpace='nowrap';e.style.overflow='hidden';while(e.scrollWidth>e.clientWidth+1&&f>Math.max(12,cs*.75)&&i<20){f-=.5;e.style.fontSize=f+'px';i++}})}
-function decorateActions(){document.querySelectorAll('#screen [onclick],#sheet [onclick]').forEach(e=>{if(/^(BUTTON|INPUT|SELECT|TEXTAREA|IMG|CANVAS)$/.test(e.tagName)||(e.tagName==='A'&&e.hasAttribute('href'))||e.querySelector('button,input,select,textarea,[onclick]'))return;if(!e.hasAttribute('role')){e.classList.add(e.matches('.wtile,.box,.sc,.wc,.stat,.av')?'action-card':'action-control');e.setAttribute('role','button');e.setAttribute('tabindex','0')}})}
+function decorateActions(){normalizeEntryCards();document.querySelectorAll('#screen [onclick],#sheet [onclick]').forEach(e=>{if(/^(BUTTON|INPUT|SELECT|TEXTAREA|IMG|CANVAS)$/.test(e.tagName)||(e.tagName==='A'&&e.hasAttribute('href'))||e.querySelector('button,input,select,textarea,[onclick]'))return;if(!e.hasAttribute('role')){e.classList.add(e.matches('.wtile,.box,.sc,.wc,.stat,.av')?'action-card':'action-control');e.setAttribute('role','button');e.setAttribute('tabindex','0')}})}
 document.addEventListener('keydown',e=>{const t=e.target;if(!t?.matches?.('.action-control[role="button"],.action-card[role="button"]')||!['Enter',' '].includes(e.key))return;e.preventDefault();t.click()});
 addEventListener('resize',()=>{clearTimeout(window._fz);window._fz=setTimeout(fitText,150)});
 let _soft=0;
@@ -216,9 +244,10 @@ function prnTest(){const co=(DB.get('settings','app')||{}).co||{};window._pvH=`<
 
 /* ================= 首页 ================= */
 function greet(){const h=new Date().getHours();return h<12?L('上午好','Good morning'):h<18?L('下午好','Good afternoon'):L('晚上好','Good evening')}
-const bigCard=(bg,fg,icon,t,sub,fn)=>`<div class="sc" style="background:${bg};color:${fg}" onclick="${fn}"><div class="ic">${ic(icon,19)}</div><div style="flex:1;min-width:0"><div class="t">${t}</div><div class="roles">${sub}</div></div><div class="go">${ic('arrow',16)}</div></div>`;
-const tile=(bg,icon,t,sub,fn)=>`<div class="wtile" style="background:${bg}" onclick="${fn}"><div class="wti">${ic(icon)}</div><div style="min-width:0"><div class="b">${t}</div><div class="wsub">${sub}</div></div></div>`;
+const bigCard=(bg,fg,icon,t,sub,fn)=>entryCard(bg,icon,t,sub,fn,fg);
+const tile=(bg,icon,t,sub,fn)=>entryCard(bg,icon,t,sub,fn);
 const statT=(cls,val,label,fn,cur)=>`<div class="stat ${cls}" onclick="${fn||''}"><div class="n" data-notr>${val}</div><div class="l">${label}</div></div>`;
+
 V.home=()=>{const me=S.me,r=me.role;const today=dayStart();
   const sales=confirmedRevenue(today);
   const toShip=DB.all('so').filter(s=>s.status==='approved').length,toRecv=DB.all('po').filter(p=>p.status==='ordered').length;
@@ -1956,5 +1985,7 @@ async function chatFileOpen(id){const m=DB.get('msg',id);if(!m?.file||m.rc)retur
 async function chatFileExport(id,share){const f=chatFileCache.get(meId()+':'+id);if(!f)return chatFileOpen(id);try{const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0)),file=new File([bytes],f.name,{type:f.type});if(share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:f.name});return}const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},60000);toast(L('已保存，请从下载列表选择应用打开','Saved; choose an app from your downloads'),false)}catch(e){if(e.name!=='AbortError')toast(String(e.message||e))}}
 
 boot().catch(e=>{console.error('Application startup failed',e);const screen=$('#screen');if(screen)screen.innerHTML=`<div class="pad"><div class="box"><h3>${L('暂时无法启动','Unable to start')}</h3><p>${L('请检查网络后重试；已保存的数据保留在设备上。','Check the connection and retry. Saved device data is retained.')}</p><button class="bigbtn" onclick="location.reload()">${L('重新打开','Retry')}</button></div></div>`});
+
+
 
 

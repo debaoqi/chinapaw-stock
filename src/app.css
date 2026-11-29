@@ -443,3 +443,23 @@ body.chat-ui .tnav button.on .tl{font-weight:var(--weight-heading)}
 .chat-file>span{min-width:0;flex:1}.chat-file b{display:block;overflow-wrap:anywhere;font-size:14px;line-height:1.4}.chat-file small{display:block;margin-top:6px;color:#666;font-size:11px}.chat-file .i{flex:none}
 
 .speech-read{transition:background-color .1s,transform .1s;touch-action:manipulation;min-height:30px!important}.speech-read:active{transform:scale(.94);background:rgba(0,0,0,.18)!important}.speech-read.is-speaking,.speech-read[aria-pressed="true"]{background:rgba(7,160,72,.16)!important;box-shadow:inset 0 0 0 1px rgba(7,160,72,.28)}
+
+/* All feature entry cards share the horizontal reference layout. */
+.wtiles,body.web .wtiles{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+.wtile{display:grid;grid-template-columns:40px minmax(0,1fr) 34px;align-items:center;align-content:center;column-gap:14px;row-gap:0;width:100%;min-width:0;min-height:100px;height:auto;padding:18px;border-radius:30px;text-align:left;white-space:normal;overflow:visible;box-shadow:none}
+.wtile>.wti{grid-column:1;grid-row:1}.wtile>.entry-copy,.wtile>div:not(.wti):not(.go),.wtile>span:not(.wti):not(.go):not(.badge){grid-column:2;grid-row:1;display:block;min-width:0}
+.wtile>.b{grid-column:2;grid-row:1}.wtile>.go{grid-column:3;grid-row:1}
+.wtile .b,.wtile .wsub,.sc .t,.sc .roles,.wcard .b,.wcard .xs{display:block;min-width:0;max-width:100%;height:auto;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal}
+.wtile .b{font-size:24px;font-weight:var(--weight-heading);line-height:1.35;color:inherit}
+.wtile .wsub{margin-top:6px;font-size:15px;font-weight:var(--weight-normal);line-height:1.5;color:inherit;opacity:.86}
+.wtile .wti,.sc .ic,.wcard .qi{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border-radius:50%;background:rgba(255,255,255,.95);color:#161616}
+.wtile .go,.sc .go,.wcard .go{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border-radius:50%;background:#fff;color:#161616}
+.wtile .go>.i,.sc .go>.i,.wcard .go>.i{width:18px;height:18px}
+.entry-copy{min-width:0}.entry-card:focus-visible,.wtile:focus-visible,.sc:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.sc,.wcard{min-height:100px;height:auto;gap:14px;padding:18px;border-radius:30px}
+.sc .t{font-size:21px;line-height:1.35}.sc .roles{font-size:var(--text-secondary);line-height:1.5;margin-top:6px}
+.control-row{height:auto;min-height:88px;white-space:normal}.control-row>span:not(.control-icon){flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal}.control-title{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.control-row>.i:last-child{width:34px;height:34px;padding:8px;flex:none;border-radius:50%;background:var(--soft)}
+@media(min-width:1100px){body.web .wtiles{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}}
+@media(max-width:359px){.wtile,.sc,.wcard{padding:16px 14px;column-gap:10px;gap:10px}.wtile{grid-template-columns:36px minmax(0,1fr) 30px}.wtile .wti,.sc .ic,.wcard .qi{width:36px;height:36px}.wtile .go,.sc .go,.wcard .go{width:30px;height:30px}.wtile .b{font-size:21px}}
+

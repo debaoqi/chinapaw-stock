@@ -1,6 +1,6 @@
 {
-  "version": "1.15.0",
-  "build": 36,
+  "version": "1.15.1",
+  "build": 37,
   "date": "2026-11-29",
   "force": false,
   "minNative": 12,
@@ -10,14 +10,14 @@
   "apkExt": "https://cdn.jsdelivr.net/gh/debaoqi/chinapaw-stock@main/www/app/ChinaPawStock.apk",
   "notes": {
     "zh": [
-      "按部门收紧权限与页面入口",
-      "销售、客户、改价、人员及费用分级审批",
-      "销售员请假先初审，超过3天由总经理审批"
+      "全部同类功能入口统一为横向卡片",
+      "图标、完整标题与说明、右侧箭头统一排版",
+      "中英文自动换行，不再缩小或省略卡片文字"
     ],
     "en": [
-      "Department permissions and scoped navigation",
-      "Sales, customer, price, personnel and expense approvals",
-      "Sales staff leave: manager first; GM for over 3 days"
+      "Unified horizontal feature cards throughout the app",
+      "Consistent icons, full titles, descriptions and navigation arrows",
+      "Readable Chinese and English labels with natural wrapping"
     ]
   }
 }
