@@ -7,7 +7,7 @@ V.work=()=>{const cards=[],add=(ok,bg,icon,title,sub,action,count)=>{if(ok)cards
  add(can('opening_request'),'#9A6030','box',L('期初库存审批','Opening inventory'),L('申请 · 审批 · 入库','Request · approve · receive'),"go('stock_requests')");
  add(can('business_control'),'#345E83','chart',L('经营控制','Business controls'),' ',"go('business_control')");
  add(['chair','acct'].includes(S.me.role),'#287D61','download',L('Excel批量导入','Excel import'),L('上传表格 · 预览校验','Upload · preview · validate'),"go('import_data')");
- add(vehicleAllowed(),'#A14D53','camera',L('车辆铭牌识别','Vehicle labels'),L('照片识别 · 条码档案','Image OCR · barcode archive'),"go('vehicles')");
+ add(vehicleAllowed(),'#A14D53','camera',L('商品条码识别','Product barcode recognition'),L('照片识别 · 条码档案','Image OCR · barcode archive'),"go('vehicles')");
  add(RELEASE_FINANCE_ENABLED&&['chair','gm','ops','acct','cashier'].includes(S.me.role),'#47687A','calc',L('资金账户与对账','Money & reconciliation'),'',"go('money_accounts');financeLoad('money_accounts')");
  add(RELEASE_FINANCE_ENABLED&&['chair','gm','ops','acct','cashier'].includes(S.me.role),'#5F597D','doc',L('总账与财务报表','Ledger & statements'),'',"go('ledger');financeLoad()");
  add(RELEASE_FINANCE_ENABLED&&['chair','acct','ops'].includes(S.me.role),'#856140','calc',L('期初资金与欠款','Opening balances'),'',"go('opening_balances')");

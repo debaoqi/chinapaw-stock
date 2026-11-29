@@ -1,6 +1,6 @@
 {
-  "version": "1.15.6",
-  "build": 42,
+  "version": "1.15.7",
+  "build": 43,
   "date": "2026-11-29",
   "force": false,
   "minNative": 12,
@@ -10,12 +10,10 @@
   "apkExt": "https://cdn.jsdelivr.net/gh/debaoqi/chinapaw-stock@main/www/app/ChinaPawStock.apk",
   "notes": {
     "zh": [
-      "首页统计入口按角色匹配权限，销售员显示本人销量与订单",
-      "修复销售出库筛选，隐藏只读账号无法使用的扫描按钮"
+      "将车辆铭牌识别统一更名为商品条码识别"
     ],
     "en": [
-      "Match Home statistics to role permissions and personal sales data",
-      "Fix dispatch filters and hide scan action for read-only accounts"
+      "Rename vehicle label scan to Product barcode recognition"
     ]
   }
 }
