@@ -1,7 +1,7 @@
 {
-  "version": "1.14.12",
-  "build": 35,
-  "date": "2026-11-27",
+  "version": "1.15.0",
+  "build": 36,
+  "date": "2026-11-29",
   "force": false,
   "minNative": 12,
   "forceNative": false,
@@ -10,14 +10,14 @@
   "apkExt": "https://cdn.jsdelivr.net/gh/debaoqi/chinapaw-stock@main/www/app/ChinaPawStock.apk",
   "notes": {
     "zh": [
-      "朗读即时显示暂停图标、准备中与播放状态，支持暂停后继续",
-      "增加点击触感和按下反馈，预热语音引擎减少首次等待",
-      "朗读固定0.8倍语速；完整暂停控制需安装新版APK"
+      "按部门收紧权限与页面入口",
+      "销售、客户、改价、人员及费用分级审批",
+      "销售员请假先初审，超过3天由总经理审批"
     ],
     "en": [
-      "Immediate speech state, pause and resume controls",
-      "Haptic tap feedback and prewarmed speech engine",
-      "0.8 speech rate; update APK for full controls"
+      "Department permissions and scoped navigation",
+      "Sales, customer, price, personnel and expense approvals",
+      "Sales staff leave: manager first; GM for over 3 days"
     ]
   }
 }
