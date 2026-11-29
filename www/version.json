@@ -1,6 +1,6 @@
 {
-  "version": "1.15.5",
-  "build": 41,
+  "version": "1.15.6",
+  "build": 42,
   "date": "2026-11-29",
   "force": false,
   "minNative": 12,
@@ -10,12 +10,12 @@
   "apkExt": "https://cdn.jsdelivr.net/gh/debaoqi/chinapaw-stock@main/www/app/ChinaPawStock.apk",
   "notes": {
     "zh": [
-      "补回Excel批量导入和运费计算器工作台入口",
-      "检查扩展入口覆盖问题，保留原有权限和待启用财务模块状态"
+      "首页统计入口按角色匹配权限，销售员显示本人销量与订单",
+      "修复销售出库筛选，隐藏只读账号无法使用的扫描按钮"
     ],
     "en": [
-      "Restore Excel import and freight calculator entries",
-      "Audit extension entries while preserving permissions and deferred finance status"
+      "Match Home statistics to role permissions and personal sales data",
+      "Fix dispatch filters and hide scan action for read-only accounts"
     ]
   }
 }
