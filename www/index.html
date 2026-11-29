@@ -501,7 +501,7 @@ window.TR_ALL=[" (not in balance)", " (optional)", " (required)", " change(s) re
 /* ================= 华宝进销存 · ChinaPaw Stock — 核心（用户端与管理后台共用） =================
    结构与 ChinaPaw 一致：单文件网页应用 + version.json 热更新 + 可选 Supabase 云端（只通过 RPC 读写）。
    未配置云端时以“本机演示模式”运行（数据存于本机 localStorage），配置后自动切换为多人实时同步。 */
-const APP_VER='1.15.1',APP_BUILD=37;
+const APP_VER='1.15.2',APP_BUILD=38;
 const CFG=window.JXC_CONFIG||{};
 let SK=window.JXC_SESS||'sess';/* 用户端与管理后台各自保存登录状态 */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1241,6 +1241,7 @@ async function resetData(){if(S.me.role!=='chair')throw new Error(L('只有董�
   Object.keys(localStorage).filter(k=>k.startsWith('jxc_notes')||k.startsWith('jxc_alert')).forEach(k=>localStorage.removeItem(k))}
 
 
+
 </script>
 <script>
 /* ================= 华宝进销存 · 用户端（移动端） ================= */
@@ -1316,8 +1317,16 @@ function entryDescription(action){const route=(String(action).match(/(?:go|tab)\
  return copy[route]?L(...copy[route]):/scanLookup/.test(action)?L('扫描条码 → 查看商品库存','Scan a barcode → check stock'):''}
 function entryCard(bg,icon,title,sub,action,fg){const ink=fg||(/gold|#f2b705/i.test(bg)?'#161616':'#fff');return `<button type="button" class="wtile entry-card" style="background:${bg};color:${ink}" onclick="${action}"><span class="wti">${ic(icon,22)}</span><span class="entry-copy"><span class="b">${title}</span>${sub||entryDescription(action)?`<span class="wsub">${sub||entryDescription(action)}</span>`:''}</span><span class="go entry-arrow" aria-hidden="true">${ic('arrow',18)}</span></button>`}
 function normalizeEntryCards(){document.querySelectorAll('#screen .wtile,#sheet .wtile').forEach(card=>{if(!card.querySelector(':scope > .entry-arrow,:scope > .go')){const arrow=document.createElement('span');arrow.className='go entry-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML=ic('arrow',18);card.appendChild(arrow)}})}
-function fitText(){decorateActions();$$('#screen .hero,#screen .sc .t,#screen .stat .n,#screen .wtile .b,#screen .fit,#screen .ptitle,.seg button,.rolebtn,.badge').forEach(e=>{if(!e.offsetParent)return;if(e.closest('.wtile,.sc,.wcard,.control-row')){e.style.fontSize='';e.style.whiteSpace='normal';e.style.overflow='visible';return}e.style.fontSize='';const cs=parseFloat(getComputedStyle(e).fontSize);let f=cs,i=0;
-  e.style.whiteSpace='nowrap';e.style.overflow='hidden';while(e.scrollWidth>e.clientWidth+1&&f>Math.max(12,cs*.75)&&i<20){f-=.5;e.style.fontSize=f+'px';i++}})}
+let entryLabelCanvas=null;
+function fitEntryLabels(){document.querySelectorAll('#screen .wtile .b,#screen .wtile .wsub,#screen .sc .t,#screen .sc .roles,#screen .wcard .b,#screen .wcard .xs,#screen .control-title,#sheet .wtile .b,#sheet .wtile .wsub').forEach(e=>{
+  if(!e.offsetParent||!e.clientWidth)return;e.style.fontSize='';const cs=getComputedStyle(e),base=parseFloat(cs.fontSize),sub=e.matches('.wsub,.roles,.xs'),floor=sub?Math.min(base,12):Math.min(base,Math.max(16,base*.75));
+  entryLabelCanvas=entryLabelCanvas||document.createElement('canvas');const ctx=entryLabelCanvas.getContext('2d');if(!ctx)return;ctx.font=`${cs.fontStyle} ${cs.fontWeight} ${base}px ${cs.fontFamily}`;
+  const text=e.textContent.trim().replace(/\s+/g,' '),spacing=parseFloat(cs.letterSpacing)||0,width=ctx.measureText(text).width+Math.max(0,text.length-1)*spacing,room=e.clientWidth;
+  let size=width>room?Math.max(floor,Math.floor(base*room/width*2)/2):base;e.style.fontSize=size===base?'':size+'px';e.style.whiteSpace='nowrap';e.style.overflow='visible';e.style.textOverflow='clip';
+  if(e.scrollWidth>room+1&&size-.5>=floor){size-=.5;e.style.fontSize=size+'px'}if(e.scrollWidth>room+1)e.style.whiteSpace='normal';
+})}
+function fitText(){decorateActions();$$('#screen .hero,#screen .sc .t,#screen .stat .n,#screen .wtile .b,#screen .fit,#screen .ptitle,.seg button,.rolebtn,.badge').forEach(e=>{if(!e.offsetParent||e.closest('.wtile,.sc,.wcard,.control-row'))return;e.style.fontSize='';const cs=parseFloat(getComputedStyle(e).fontSize);let f=cs,i=0;
+  e.style.whiteSpace='nowrap';e.style.overflow='hidden';while(e.scrollWidth>e.clientWidth+1&&f>Math.max(12,cs*.75)&&i<20){f-=.5;e.style.fontSize=f+'px';i++}});fitEntryLabels()}
 function decorateActions(){normalizeEntryCards();document.querySelectorAll('#screen [onclick],#sheet [onclick]').forEach(e=>{if(/^(BUTTON|INPUT|SELECT|TEXTAREA|IMG|CANVAS)$/.test(e.tagName)||(e.tagName==='A'&&e.hasAttribute('href'))||e.querySelector('button,input,select,textarea,[onclick]'))return;if(!e.hasAttribute('role')){e.classList.add(e.matches('.wtile,.box,.sc,.wc,.stat,.av')?'action-card':'action-control');e.setAttribute('role','button');e.setAttribute('tabindex','0')}})}
 document.addEventListener('keydown',e=>{const t=e.target;if(!t?.matches?.('.action-control[role="button"],.action-card[role="button"]')||!['Enter',' '].includes(e.key))return;e.preventDefault();t.click()});
 addEventListener('resize',()=>{clearTimeout(window._fz);window._fz=setTimeout(fitText,150)});
