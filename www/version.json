@@ -1,6 +1,6 @@
 {
-  "version": "1.15.3",
-  "build": 39,
+  "version": "1.15.4",
+  "build": 40,
   "date": "2026-11-29",
   "force": false,
   "minNative": 12,
@@ -10,12 +10,12 @@
   "apkExt": "https://cdn.jsdelivr.net/gh/debaoqi/chinapaw-stock@main/www/app/ChinaPawStock.apk",
   "notes": {
     "zh": [
-      "全软件功能卡片标题和说明统一单行，按宽度自动缩字",
-      "修复入库审批等较长文字换行，兼容安卓文字缩放"
+      "恢复工作台车辆铭牌识别、照片上传及二维码档案入口",
+      "销售开单统一保留在工作台，移除首页重复入口"
     ],
     "en": [
-      "All feature card titles and descriptions stay on one line",
-      "Labels fit the available width, including Android text scaling"
+      "Restore vehicle photo recognition and QR archive entry",
+      "Keep New sale in Workbench and remove duplicate Home entry"
     ]
   }
 }
