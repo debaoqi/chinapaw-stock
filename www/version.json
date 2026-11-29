@@ -1,6 +1,6 @@
 {
-  "version": "1.15.2",
-  "build": 38,
+  "version": "1.15.3",
+  "build": 39,
   "date": "2026-11-29",
   "force": false,
   "minNative": 12,
@@ -10,12 +10,12 @@
   "apkExt": "https://cdn.jsdelivr.net/gh/debaoqi/chinapaw-stock@main/www/app/ChinaPawStock.apk",
   "notes": {
     "zh": [
-      "卡片文字优先单行显示，空间不足时适度缩小字号",
-      "达到可读字号下限后自动换行，完整保留文字"
+      "全软件功能卡片标题和说明统一单行，按宽度自动缩字",
+      "修复入库审批等较长文字换行，兼容安卓文字缩放"
     ],
     "en": [
-      "Card labels prefer one line with modest font adjustment",
-      "Long labels wrap only at the readable size limit"
+      "All feature card titles and descriptions stay on one line",
+      "Labels fit the available width, including Android text scaling"
     ]
   }
 }

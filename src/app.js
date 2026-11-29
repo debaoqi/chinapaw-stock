@@ -73,11 +73,12 @@ function entryCard(bg,icon,title,sub,action,fg){const ink=fg||(/gold|#f2b705/i.t
 function normalizeEntryCards(){document.querySelectorAll('#screen .wtile,#sheet .wtile').forEach(card=>{if(!card.querySelector(':scope > .entry-arrow,:scope > .go')){const arrow=document.createElement('span');arrow.className='go entry-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML=ic('arrow',18);card.appendChild(arrow)}})}
 let entryLabelCanvas=null;
 function fitEntryLabels(){document.querySelectorAll('#screen .wtile .b,#screen .wtile .wsub,#screen .sc .t,#screen .sc .roles,#screen .wcard .b,#screen .wcard .xs,#screen .control-title,#sheet .wtile .b,#sheet .wtile .wsub').forEach(e=>{
-  if(!e.offsetParent||!e.clientWidth)return;e.style.fontSize='';const cs=getComputedStyle(e),base=parseFloat(cs.fontSize),sub=e.matches('.wsub,.roles,.xs'),floor=sub?Math.min(base,12):Math.min(base,Math.max(16,base*.75));
+  if(!e.offsetParent||!e.clientWidth)return;if(e.dataset.entryBaseSize===undefined)e.dataset.entryBaseSize=e.style.fontSize;e.style.fontSize=e.dataset.entryBaseSize;const cs=getComputedStyle(e),base=parseFloat(cs.fontSize);
   entryLabelCanvas=entryLabelCanvas||document.createElement('canvas');const ctx=entryLabelCanvas.getContext('2d');if(!ctx)return;ctx.font=`${cs.fontStyle} ${cs.fontWeight} ${base}px ${cs.fontFamily}`;
   const text=e.textContent.trim().replace(/\s+/g,' '),spacing=parseFloat(cs.letterSpacing)||0,width=ctx.measureText(text).width+Math.max(0,text.length-1)*spacing,room=e.clientWidth;
-  let size=width>room?Math.max(floor,Math.floor(base*room/width*2)/2):base;e.style.fontSize=size===base?'':size+'px';e.style.whiteSpace='nowrap';e.style.overflow='visible';e.style.textOverflow='clip';
-  if(e.scrollWidth>room+1&&size-.5>=floor){size-=.5;e.style.fontSize=size+'px'}if(e.scrollWidth>room+1)e.style.whiteSpace='normal';
+  let size=width>room?Math.max(1,Math.floor(base*room/width*2)/2):base;e.style.fontSize=size===base?e.dataset.entryBaseSize:size+'px';e.style.whiteSpace='nowrap';e.style.overflow='visible';e.style.textOverflow='clip';
+  /* Use the rendered width too: Android text scaling and bold fonts can differ from canvas metrics. */
+  for(let i=0;e.scrollWidth>room+1&&size>1&&i<8;i++){size=Math.max(1,Math.min(size-.5,Math.floor(size*room/e.scrollWidth*2)/2));e.style.fontSize=size+'px'}
 })}
 function fitText(){decorateActions();$$('#screen .hero,#screen .sc .t,#screen .stat .n,#screen .wtile .b,#screen .fit,#screen .ptitle,.seg button,.rolebtn,.badge').forEach(e=>{if(!e.offsetParent||e.closest('.wtile,.sc,.wcard,.control-row'))return;e.style.fontSize='';const cs=parseFloat(getComputedStyle(e).fontSize);let f=cs,i=0;
   e.style.whiteSpace='nowrap';e.style.overflow='hidden';while(e.scrollWidth>e.clientWidth+1&&f>Math.max(12,cs*.75)&&i<20){f-=.5;e.style.fontSize=f+'px';i++}});fitEntryLabels()}

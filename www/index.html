@@ -473,6 +473,7 @@ body.chat-ui .tnav button.on .tl{font-weight:var(--weight-heading)}
 .wtile .wti,.sc .ic,.wcard .qi{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border-radius:50%;background:rgba(255,255,255,.95);color:#161616}
 .wtile .go,.sc .go,.wcard .go{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border-radius:50%;background:#fff;color:#161616}
 .wtile .go>.i,.sc .go>.i,.wcard .go>.i{width:18px;height:18px}
+.wtile .b,.wtile .wsub,.sc .t,.sc .roles,.wcard .b,.wcard .xs,.control-title{white-space:nowrap;overflow-wrap:normal;word-break:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .entry-copy{min-width:0}.entry-card:focus-visible,.wtile:focus-visible,.sc:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .sc,.wcard{min-height:100px;height:auto;gap:14px;padding:18px;border-radius:30px}
 .sc .t{font-size:21px;line-height:1.35}.sc .roles{font-size:var(--text-secondary);line-height:1.5;margin-top:6px}
@@ -501,7 +502,7 @@ window.TR_ALL=[" (not in balance)", " (optional)", " (required)", " change(s) re
 /* ================= 华宝进销存 · ChinaPaw Stock — 核心（用户端与管理后台共用） =================
    结构与 ChinaPaw 一致：单文件网页应用 + version.json 热更新 + 可选 Supabase 云端（只通过 RPC 读写）。
    未配置云端时以“本机演示模式”运行（数据存于本机 localStorage），配置后自动切换为多人实时同步。 */
-const APP_VER='1.15.2',APP_BUILD=38;
+const APP_VER='1.15.3',APP_BUILD=39;
 const CFG=window.JXC_CONFIG||{};
 let SK=window.JXC_SESS||'sess';/* 用户端与管理后台各自保存登录状态 */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1319,11 +1320,12 @@ function entryCard(bg,icon,title,sub,action,fg){const ink=fg||(/gold|#f2b705/i.t
 function normalizeEntryCards(){document.querySelectorAll('#screen .wtile,#sheet .wtile').forEach(card=>{if(!card.querySelector(':scope > .entry-arrow,:scope > .go')){const arrow=document.createElement('span');arrow.className='go entry-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML=ic('arrow',18);card.appendChild(arrow)}})}
 let entryLabelCanvas=null;
 function fitEntryLabels(){document.querySelectorAll('#screen .wtile .b,#screen .wtile .wsub,#screen .sc .t,#screen .sc .roles,#screen .wcard .b,#screen .wcard .xs,#screen .control-title,#sheet .wtile .b,#sheet .wtile .wsub').forEach(e=>{
-  if(!e.offsetParent||!e.clientWidth)return;e.style.fontSize='';const cs=getComputedStyle(e),base=parseFloat(cs.fontSize),sub=e.matches('.wsub,.roles,.xs'),floor=sub?Math.min(base,12):Math.min(base,Math.max(16,base*.75));
+  if(!e.offsetParent||!e.clientWidth)return;if(e.dataset.entryBaseSize===undefined)e.dataset.entryBaseSize=e.style.fontSize;e.style.fontSize=e.dataset.entryBaseSize;const cs=getComputedStyle(e),base=parseFloat(cs.fontSize);
   entryLabelCanvas=entryLabelCanvas||document.createElement('canvas');const ctx=entryLabelCanvas.getContext('2d');if(!ctx)return;ctx.font=`${cs.fontStyle} ${cs.fontWeight} ${base}px ${cs.fontFamily}`;
   const text=e.textContent.trim().replace(/\s+/g,' '),spacing=parseFloat(cs.letterSpacing)||0,width=ctx.measureText(text).width+Math.max(0,text.length-1)*spacing,room=e.clientWidth;
-  let size=width>room?Math.max(floor,Math.floor(base*room/width*2)/2):base;e.style.fontSize=size===base?'':size+'px';e.style.whiteSpace='nowrap';e.style.overflow='visible';e.style.textOverflow='clip';
-  if(e.scrollWidth>room+1&&size-.5>=floor){size-=.5;e.style.fontSize=size+'px'}if(e.scrollWidth>room+1)e.style.whiteSpace='normal';
+  let size=width>room?Math.max(1,Math.floor(base*room/width*2)/2):base;e.style.fontSize=size===base?e.dataset.entryBaseSize:size+'px';e.style.whiteSpace='nowrap';e.style.overflow='visible';e.style.textOverflow='clip';
+  /* Use the rendered width too: Android text scaling and bold fonts can differ from canvas metrics. */
+  for(let i=0;e.scrollWidth>room+1&&size>1&&i<8;i++){size=Math.max(1,Math.min(size-.5,Math.floor(size*room/e.scrollWidth*2)/2));e.style.fontSize=size+'px'}
 })}
 function fitText(){decorateActions();$$('#screen .hero,#screen .sc .t,#screen .stat .n,#screen .wtile .b,#screen .fit,#screen .ptitle,.seg button,.rolebtn,.badge').forEach(e=>{if(!e.offsetParent||e.closest('.wtile,.sc,.wcard,.control-row'))return;e.style.fontSize='';const cs=parseFloat(getComputedStyle(e).fontSize);let f=cs,i=0;
   e.style.whiteSpace='nowrap';e.style.overflow='hidden';while(e.scrollWidth>e.clientWidth+1&&f>Math.max(12,cs*.75)&&i<20){f-=.5;e.style.fontSize=f+'px';i++}});fitEntryLabels()}
