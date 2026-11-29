@@ -24,6 +24,7 @@ vm.runInContext(readFileSync(new URL('../src/purchase_invoices.js',import.meta.u
 vm.runInContext(readFileSync(new URL('../src/fx_controls.js',import.meta.url),'utf8'),ctx);
 vm.runInContext(readFileSync(new URL('../src/finance_cache.js',import.meta.url),'utf8'),ctx);
 vm.runInContext(readFileSync(new URL('../src/finance_actions.js',import.meta.url),'utf8'),ctx);
+vm.runInContext(readFileSync(new URL('../src/department_policy.js',import.meta.url),'utf8'),ctx);
 await vm.runInContext('seedDemo()',ctx);
 const results=vm.runInContext(`(()=>{const results=[];for(const role of ROLE_ORDER){S.me={id:'test-'+role,role,name:'Test'};for(const view of ['work','leave','stock_requests','money_accounts','ledger','receivables','payables','price_lists','transfers','replenishment','business_control','import_data','opening_balances']){const html=V[view]();if(typeof html!=='string')throw new Error(role+' '+view);results.push(role+':'+view)}}return results})()`,ctx);
 assert.equal(results.length,130);
