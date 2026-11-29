@@ -1,6 +1,6 @@
 {
-  "version": "1.15.4",
-  "build": 40,
+  "version": "1.15.5",
+  "build": 41,
   "date": "2026-11-29",
   "force": false,
   "minNative": 12,
@@ -10,12 +10,12 @@
   "apkExt": "https://cdn.jsdelivr.net/gh/debaoqi/chinapaw-stock@main/www/app/ChinaPawStock.apk",
   "notes": {
     "zh": [
-      "恢复工作台车辆铭牌识别、照片上传及二维码档案入口",
-      "销售开单统一保留在工作台，移除首页重复入口"
+      "补回Excel批量导入和运费计算器工作台入口",
+      "检查扩展入口覆盖问题，保留原有权限和待启用财务模块状态"
     ],
     "en": [
-      "Restore vehicle photo recognition and QR archive entry",
-      "Keep New sale in Workbench and remove duplicate Home entry"
+      "Restore Excel import and freight calculator entries",
+      "Audit extension entries while preserving permissions and deferred finance status"
     ]
   }
 }
