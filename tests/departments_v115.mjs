@@ -2,7 +2,9 @@ import {readFileSync} from 'node:fs';
 import {pg,push,cur,seed,assert} from './integrity_fixture.mjs';
 try{
 for(const [id,role] of [['chair','chair'],['field','field'],['sales2','sales'],['ops2','ops'],['gm2','gm']]){await pg.query('insert into jxc_users(id,role,code,name,pw_hash,active) values($1,$2,$1,$1,\'h\',true)',[id,role]);await pg.query('insert into jxc_sessions values($1,$1,now())',[id])}
+await seed('partners',{id:'BACKUP_FORMAT_PROOF',type:'sup',n:{zh:'Backup format fixture'}});
 for(const name of ['v1.14.10_leave_dates.sql','v1.15.0_departments.sql']){const sql=readFileSync(new URL('../supabase/migrations/'+name,import.meta.url),'utf8');await pg.exec(sql);await pg.exec(sql)}
+assert.equal((await pg.query("select exists(select 1 from jxc_policy_backups b,jsonb_array_elements(b.snapshot->'docs') x where b.version='1.15.0' and x->>'k'='partners' and x->>'id'='BACKUP_FORMAT_PROOF' and x->'d'->>'type'='sup') ok")).rows[0].ok,true,'Backup includes document kind, ID and complete document payload');
 await seed('products',{id:'p',n:{zh:'Product'},code:'P',cost:10,price:20});
 await seed('partners',{id:'c',type:'cus',n:{zh:'Customer'},creditLimit:100000,paymentDays:30});await seed('wh',{id:'W1',n:{zh:'Store'}});
 const deny=async(tok,k,d)=>assert.notEqual(await push(tok,k,d),true,`${tok} must not write ${k}`);
