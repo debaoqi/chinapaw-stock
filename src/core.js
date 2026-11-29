@@ -1,7 +1,7 @@
 /* ================= 华宝进销存 · ChinaPaw Stock — 核心（用户端与管理后台共用） =================
    结构与 ChinaPaw 一致：单文件网页应用 + version.json 热更新 + 可选 Supabase 云端（只通过 RPC 读写）。
    未配置云端时以“本机演示模式”运行（数据存于本机 localStorage），配置后自动切换为多人实时同步。 */
-const APP_VER='1.14.12',APP_BUILD=35;
+const APP_VER='1.15.0',APP_BUILD=36;
 const CFG=window.JXC_CONFIG||{};
 let SK=window.JXC_SESS||'sess';/* 用户端与管理后台各自保存登录状态 */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -115,9 +115,9 @@ ROLES.sales.p.push('att_view');['buyer','sales','keeper','acct','cashier'].forEa
 ROLES.ops.p.push('fin_approve_ops');ROLES.buyer.p.push('po_prepare','docs_view');ROLES.keeper.p.push('po_prepare');ROLES.acct.p.push('grn_fin','docs_view');ROLES.cashier.p.push('docs_view');
 ROLES.ops.p.push('att');
 const ROLE_ORDER=['chair','gm','ops','buyer','sales','field','keeper','acct','cashier','clerk'];
-function can(p,u){u=u||S.me;if(p==='att')return !!u&&!!ROLES[u.role]&&u.role!=='chair';if(p==='mgmt')return !!u&&(['chair','gm'].includes(u.role)||u.admin===true);if(p==='_exps')return can('exp_approve',u)||own('exp_book',u)||own('fin_pay',u);if(p==='_pt')return can('mgmt',u)||can('po',u)||can('so',u);if(p==='_recv')return can('po_prepare',u)||can('po_recv',u);if(p==='_docs')return can('po',u)||can('so',u)||can('po_recv',u)||can('so_ship',u)||can('take',u)||can('docs_view',u)||can('so_fin',u);if(!u)return false;const r=ROLES[u.role];if(!r)return false;return r.p==='*'||r.p.includes(p)}
+function can(p,u){u=u||S.me;if(p==='att')return !!u&&!!ROLES[u.role]&&u.role!=='chair';if(p==='mgmt')return !!u&&(['chair','gm'].includes(u.role)||u.admin===true);if(p==='_exps')return can('exp_approve',u)||own('exp_book',u)||own('fin_pay',u);if(p==='_pt')return can('customer_manage',u)||can('supplier_manage',u)||can('customer_request',u);if(p==='_recv')return can('po_prepare',u)||can('po_recv',u);if(p==='_docs')return can('po',u)||can('so',u)||can('po_recv',u)||can('so_ship',u)||can('take',u)||can('docs_view',u)||can('so_fin',u);if(!u)return false;const r=ROLES[u.role];if(!r)return false;return r.p==='*'||r.p.includes(p)}
 /* 职位本身的权限（不含总经理的“全部权限”）：财务复核、出纳付款等环节只属于对应职位，互相制约 */
-const own=(p,u)=>{u=u||S.me;if(p==='att')return !!u&&!!ROLES[u.role]&&u.role!=='chair';const r=u&&ROLES[u.role];return !!r&&(u.role==='chair'||r.p!=='*'&&r.p.includes(p))};
+const own=(p,u)=>{u=u||S.me;if(p==='att')return !!u&&!!ROLES[u.role]&&u.role!=='chair';const r=u&&ROLES[u.role];return !!r&&(['chair','gm'].includes(u.role)||r.p!=='*'&&r.p.includes(p))};
 const roleName=r=>nm(ROLES[r]||{zh:r,en:r});
 /* 由账号代码识别部门：111111 / 111111-3 → 总经理 …… */
 /* 部门：每个部门有基本职位，也可以新增职位（新职位的权限参照本部门的一个基本职位） */
@@ -128,7 +128,7 @@ const deptName=d=>nm(typeof d==='string'?DEPTS.find(x=>x.id===d)||{zh:d,en:d}:d)
 function positions(){const s=(typeof DB!=='undefined'&&DB.get('settings','app'))||null;if(S.me&&s&&Array.isArray(s.positions)){if(JSON.stringify(s.positions)!==JSON.stringify(LS.get('pos',[])))LS.set('pos',s.positions);return s.positions}
   if(!S.me&&DB.cloud)return LS.get('pos',[]);return s&&Array.isArray(s.positions)?s.positions:LS.get('pos',[])}
 const posById=id=>positions().find(p=>p.id===id&&!p.del);
-const userTitle=u=>{const p=u&&u.pos&&posById(u.pos);return p&&p.role===u.role?nm(p.n):roleName(u&&u.role)};
+const userTitle=u=>{if(u&&['chair','gm'].includes(u.role))return roleName(u.role);const p=u&&u.pos&&posById(u.pos);return p&&p.role===u.role?nm(p.n):roleName(u&&u.role)};
 /* 自动生成账号代码：部门代码，已被使用就用“部门代码-序号” */
 function nextCode(role,except){const b=ROLES[role].code;const used=new Set(DB.all('users').filter(u=>u.id!==except).map(u=>String(u.code)));if(!used.has(b))return b;let n=1;while(used.has(b+'-'+n))n++;return b+'-'+n}
 function roleOfCode(code){const m=/^(\d{6})(?:-(\d{1,3}))?$/.exec(String(code||'').trim());if(!m)return null;return ROLE_ORDER.find(k=>ROLES[k].code===m[1])||null}
@@ -140,7 +140,7 @@ const activeWh=()=>allWh().slice(0,plan().limit);
 const whActive=id=>activeWh().some(w=>w.id===id);
 
 /* ================= 数据层：本机数据库 + 待提交队列（离线可用） + 云端同步 ================= */
-const KINDS=['settings','wh','products','partners','moves','po','grn','pr','so','sr','counts','ships','svc','fin','users','chat','msg','att','exp','read','leave','stockreq','transfer','receipt','account','reconcile','period','quote','serial','adjust','opening_balance','vehicle','profile','writeoff','qc','invoice','allocation','refund','lcadj','fxrate','credit_note'];
+const KINDS=['settings','wh','products','partners','moves','po','grn','pr','so','sr','counts','ships','svc','fin','users','chat','msg','att','exp','read','leave','stockreq','transfer','receipt','account','reconcile','period','quote','serial','adjust','opening_balance','vehicle','profile','writeoff','qc','invoice','allocation','refund','lcadj','fxrate','credit_note','approval_request'];
 const DB={
   d:{},outbox:[],seq:0,lastSync:0,ver:0,cloud:!!(CFG.supabaseUrl&&CFG.supabaseAnonKey),
   p(){return this.cloud?'c_':''},
@@ -176,7 +176,7 @@ async function cloudProbe(){if(!DB.cloud)return;const k='cloudOK';let ok=LS.get(
 async function rpc(fn,args){const r=await fetch(CFG.supabaseUrl.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',
    headers:{apikey:CFG.supabaseAnonKey,Authorization:'Bearer '+CFG.supabaseAnonKey,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
   const tx=await r.text();if(!r.ok){let m=tx;try{m=JSON.parse(tx).message||tx}catch(e){}throw new Error(m)}return tx?JSON.parse(tx):null}
-function acceptCloudUsers(users){if(window.purgeRestrictedCache)purgeRestrictedCache();const changed=JSON.stringify(DB.d.users)!==JSON.stringify(users);DB.d.users=users;if(changed)DB.ver++;if(S.me){const me=users.find(u=>u.id===S.me.id);if(me){S.me={...me};const sess=LS.get(SK,null);if(sess){sess.me=S.me;LS.set(SK,sess)}}}}
+function acceptCloudUsers(users){const changed=JSON.stringify(DB.d.users)!==JSON.stringify(users);DB.d.users=users;if(changed)DB.ver++;if(S.me){const me=users.find(u=>u.id===S.me.id);if(me){S.me={...me};if(window.purgeRestrictedCache)purgeRestrictedCache();const sess=LS.get(SK,null);if(sess){sess.me=S.me;LS.set(SK,sess)}}}}
 const Sync={timer:null,
   async run(force){
     if(S.syncing){S.syncAgain=true;return}if(!navigator.onLine){S.online=false;window.syncUI&&syncUI();return}
@@ -243,7 +243,7 @@ const mvName=t=>L((MV[t]||[t,t])[0],(MV[t]||[t,t])[1]);
 /* ---------- 单据状态 ---------- */
 const PO_ST={draft:['草稿','Draft','b-grey'],ordered:['已下单','Ordered','b-blue'],received:['已入库','Received','b-green'],done:['已完成','Completed','b-dark'],cancel:['已取消','Cancelled','b-grey']};
 const GR_ST={submitted:['待财务审批','Finance review','b-gold'],fin_ok:['待内勤确认','Clerk review','b-gold'],ready:['待库管入库','Warehouse receipt','b-blue'],done:['已入库','Received','b-green'],rejected:['已驳回','Rejected','b-red']};
-const SO_ST={draft:['草稿','Draft','b-grey'],submitted:['待财务审核','Finance review','b-gold'],credit_gm:['赊账待总经理审批','Credit: GM review','b-gold'],approved:['待出库','To ship','b-blue'],rejected:['已驳回','Rejected','b-red'],shipped:['已出库','Shipped','b-blue'],done:['已完成','Completed','b-dark'],cancel:['已取消','Cancelled','b-grey']};
+const SO_ST={draft:['草稿','Draft','b-grey'],sales_review:['待销售经理审核','Sales manager review','b-gold'],submitted:['待财务审核','Finance review','b-gold'],credit_gm:['赊账待总经理审批','Credit: GM review','b-gold'],approved:['待出库','To ship','b-blue'],rejected:['已驳回','Rejected','b-red'],shipped:['已出库','Shipped','b-blue'],done:['已完成','Completed','b-dark'],cancel:['已取消','Cancelled','b-grey']};
 const TK_ST={pending:['待财务复核','Finance review','b-gold'],fin_ok:['待运营 / 总经理终审','Final review','b-gold'],approved:['已审核','Approved','b-green'],rejected:['已驳回','Rejected','b-red']};
 const SH_ST={pending:['待揽收','Awaiting pickup','b-grey'],picked:['已揽收','Picked up','b-blue'],transit:['运输中','In transit','b-blue'],customs:['清关中','Customs','b-purple'],
   delivering:['派送中','Out for delivery','b-gold'],delivered:['已签收','Delivered','b-green'],exception:['异常','Exception','b-red']};
@@ -607,3 +607,4 @@ async function resetData(){if(S.me.role!=='chair')throw new Error(L('只有董�
   else{BIZ_KINDS().forEach(k=>DB.d[k]=[]);DB.outbox=[]}
   const s=DB.get('settings','app')||{id:'app'};DB.put('settings',{...s,cats:[]});DB.ver++;DB.save(true);
   Object.keys(localStorage).filter(k=>k.startsWith('jxc_notes')||k.startsWith('jxc_alert')).forEach(k=>localStorage.removeItem(k))}
+
