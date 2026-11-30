@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {ctx,vm} from './ui_v190.mjs';
+const run=s=>vm.runInContext(s,ctx),frames=[],observers=[];
+ctx.requestAnimationFrame=fn=>{frames.push(fn);return frames.length};
+ctx.ResizeObserver=class{constructor(fn){this.fn=fn;this.disconnected=false;observers.push(this)}observe(){}disconnect(){this.disconnected=true}};
+const events=new Map(),loads=new Map();
+const sc={scrollHeight:3000,clientHeight:600,_top:0,get scrollTop(){return this._top},set scrollTop(v){this._top=Math.max(0,Math.min(v,this.scrollHeight-this.clientHeight))},addEventListener:(k,fn)=>events.set(k,fn),removeEventListener:(k,fn)=>{if(events.get(k)===fn)events.delete(k)}};
+const box={addEventListener:(k,fn)=>loads.set(k,fn),removeEventListener:(k,fn)=>{if(loads.get(k)===fn)loads.delete(k)}};
+ctx.document.querySelector=s=>s==='#screen'?sc:s==='#msgs'?box:null;
+const flush=()=>{while(frames.length)frames.shift()()};
+run("S.me={id:'reader',role:'sales'};S.chId='room-a';S.view='chat_room';chatBindViewport(true)");flush();
+assert.equal(sc.scrollTop,2400,'Opening a long chat starts at its latest messages');
+sc.scrollHeight=3500;loads.get('load')();flush();assert.equal(sc.scrollTop,2900,'Late image loading keeps latest content visible');
+sc.clientHeight=400;observers.at(-1).fn();flush();assert.equal(sc.scrollTop,3100,'Keyboard / viewport resize follows latest messages');
+sc.scrollTop=400;events.get('scroll')();sc.scrollHeight=4000;observers.at(-1).fn();flush();assert.equal(sc.scrollTop,400,'Reading older history is not interrupted by media resize');
+run('chatBindViewport(false)');flush();assert.equal(sc.scrollTop,400,'Soft re-render preserves manual history reading');
+run('chatBindViewport(true)');flush();assert.equal(sc.scrollTop,3600,'Reopening the same conversation returns to latest');
+sc.scrollTop=300;events.get('scroll')();run("S.chId='room-b';chatBindViewport(false)");flush();assert.equal(sc.scrollTop,3600,'Switching conversations ignores previous scroll state');
+sc.scrollTop=100;events.get('scroll')();run('chatScrollLatest()');flush();assert.equal(sc.scrollTop,3600,'Sending a new message follows the tail');
+run('chatBindViewport(true)');sc.scrollTop=0;run("S.view='home'");flush();assert.equal(sc.scrollTop,0,'Queued callbacks do not scroll a different screen');
+run('chatBindViewport(false)');assert.equal(events.size,0);assert.equal(loads.size,0);assert.ok(observers.every(o=>o.disconnected),'Observers are released when leaving chat');
+const themeActions=['so_new','docs','po_new','stock','recv_pick','take','fin','logi','logi_svc','m_partners','m_products','att','att_stats','report','exp','policy_requests','business_control','stock_requests','import_data','vehicles','mgmt','grns'];
+const themes=themeActions.map(k=>run(`entryTheme("go('${k}')")`));assert.equal(new Set(themes.map(t=>t.bg)).size,themes.length,'Feature entries have distinct reference shades');
+const lum=hex=>{const channels=hex.slice(1).match(/../g).map(h=>{const n=parseInt(h,16)/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722};
+for(const t of themes){const a=lum(t.bg),b=lum(t.ink==='#fff'?'#ffffff':t.ink);assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,'Readable card contrast '+t.bg)}
+console.log('Chat viewport PASS: entry/reentry/switch, delayed media, resize, history reading, sent messages and observer cleanup. Palette PASS: distinct stable shades with readable contrast.');

@@ -19,7 +19,7 @@ function sw(on,fn){return `<button class="sw ${on?'on':''}" onclick="${fn}" aria
 
 /* ---------- 导航（与 ChinaPaw 相同：历史栈 + 返回恢复滚动位置） ---------- */
 function go(v,p={}){S.hist.push({view:S.view,params:S.params,top:$('#screen').scrollTop});S.view=v;S.params=p;render(true)}
-function back(){if(sheetOn())return closeSheet();const p=S.hist.pop();if(!p)return tab('home');S.view=p.view;S.params=p.params;render(false);$('#screen').scrollTop=p.top||0}
+function back(){if(sheetOn())return closeSheet();const p=S.hist.pop();if(!p)return tab('home');S.view=p.view;S.params=p.params;render(false);if(S.view==='chat_room')chatScrollLatest();else $('#screen').scrollTop=p.top||0}
 function tab(v){S.hist=[];S.view=v;S.params={};render(true)}
 function replace(v,p={}){S.view=v;S.params=p;render(true)}
 /* 保存后跳到单据详情：如果上一页就是这张单据，就不重复入栈 */
@@ -36,7 +36,7 @@ function render(top,soft){
   const isTab=TABS().some(t=>t[0]===S.view)&&!!S.me;sc.classList.toggle('nonav',!isTab);
   $('#navwrap').innerHTML=S.me&&(isTab||WEB)?tnav():'';document.body.classList.toggle('authed',!!S.me);
   if(top)sc.scrollTop=0;
-  if(window.languageServiceStatus&&S.me&&['work','chat','chat_room'].includes(S.view))languageServiceStatus().catch(()=>{});syncUI();updateUnreadBadge();try{pwaBar()}catch(e){}fitText();measureBottomSpace();requestAnimationFrame(()=>{fitText();measureBottomSpace()});
+  if(window.languageServiceStatus&&S.me&&['work','chat','chat_room'].includes(S.view))languageServiceStatus().catch(()=>{});syncUI();updateUnreadBadge();try{pwaBar()}catch(e){}fitText();measureBottomSpace();chatBindViewport(top);requestAnimationFrame(()=>{fitText();measureBottomSpace()});
 }
 let bottomSpaceObserver=null;
 function measureBottomSpace(){const sc=$('#screen');if(!sc?.getBoundingClientRect)return;const rect=sc.getBoundingClientRect();let overlap=0;const bars=document.querySelectorAll('#navwrap .tnav,#fixed .bbar');bars.forEach(bar=>{const r=bar.getBoundingClientRect();if(r.height&&r.top>rect.top+rect.height/2&&r.left<rect.right&&r.right>rect.left)overlap=Math.max(overlap,rect.bottom-r.top)});sc.style.setProperty('--bottom-ui-height',Math.ceil(Math.max(0,overlap))+'px');if(window.ResizeObserver){if(!bottomSpaceObserver)bottomSpaceObserver=new ResizeObserver(()=>measureBottomSpaceValue());bottomSpaceObserver.disconnect();bars.forEach(bar=>bottomSpaceObserver.observe(bar))}}
@@ -69,8 +69,13 @@ function entryDescription(action){const route=(String(action).match(/(?:go|tab)\
  import_data:['上传表格 → 预览与校验','Upload a spreadsheet → preview and validate'],
  vehicles:['拍摄铭牌 → 核对车辆信息','Capture a vehicle label → check details']};
  return copy[route]?L(...copy[route]):/scanLookup/.test(action)?L('扫描条码 → 查看商品库存','Scan a barcode → check stock'):''}
-function entryCard(bg,icon,title,sub,action,fg){const ink=fg||(/gold|#f2b705/i.test(bg)?'#161616':'#fff');return `<button type="button" class="wtile entry-card" style="background:${bg};color:${ink}" onclick="${action}"><span class="wti">${ic(icon,22)}</span><span class="entry-copy"><span class="b">${title}</span>${sub||entryDescription(action)?`<span class="wsub">${sub||entryDescription(action)}</span>`:''}</span><span class="go entry-arrow" aria-hidden="true">${ic('arrow',18)}</span></button>`}
-function normalizeEntryCards(){document.querySelectorAll('#screen .wtile,#sheet .wtile').forEach(card=>{if(!card.querySelector(':scope > .entry-arrow,:scope > .go')){const arrow=document.createElement('span');arrow.className='go entry-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML=ic('arrow',18);card.appendChild(arrow)}})}
+/* Reference palette: stable per action, with distinct shades for related entries. */
+function entryTheme(action,bg){let key=(String(action).match(/(?:go|tab)\('([^']+)'/)||[])[1]||'';if(key==='docs'&&String(action).includes("docF='approved'"))key='dispatch';if(/scanLookup/.test(action))key='scan';if(/pickImage2/.test(action))key=/,true\)/.test(action)?'camera':'photo';if(/chLoc\(/.test(action))key='location';if(/chatFilePick\(/.test(action))key='file';
+ const colors={so_new:'#F9CF49',docs:'#9D7BF7',po_new:'#F15C50',stock:'#CFE66D',recv_pick:'#5B83F5',dispatch:'#F4A96C',take:'#B6A0F2',fin:'#292929',logi:'#7DA6F3',logi_svc:'#F5DC7B',m_partners:'#C6DEA0',m_products:'#E4D3A0',att:'#F4A49D',att_stats:'#B8D7ED',report:'#B5A3DE',exp:'#F3BA77',policy_requests:'#D0B7ED',business_control:'#7FC8C4',stock_requests:'#E0C68F',import_data:'#ACDCC4',vehicles:'#EEA8C9',mgmt:'#393647',grns:'#AC8AE7',scan:'#D7E987',msgs:'#95CFCB',photo:'#B8C9FA',camera:'#F6CC81',location:'#C7E3A0',file:'#CFBBF1'};
+ const color=colors[key]||({'var(--gold)':'#F9CF49','var(--purple)':'#9D7BF7','var(--green)':'#CFE66D','var(--blue)':'#5B83F5','var(--orange)':'#F15C50'}[bg])||'#C7D7EB';return {bg:color,ink:['#292929','#393647'].includes(color)?'#fff':'#202024'}
+}
+function entryCard(bg,icon,title,sub,action,fg){const theme=entryTheme(action,bg),ink=theme.ink;bg=theme.bg;return `<button type="button" class="wtile entry-card" style="background:${bg};color:${ink}" onclick="${action}"><span class="wti">${ic(icon,22)}</span><span class="entry-copy"><span class="b">${title}</span>${sub||entryDescription(action)?`<span class="wsub">${sub||entryDescription(action)}</span>`:''}</span><span class="go entry-arrow" aria-hidden="true">${ic('arrow',18)}</span></button>`}
+function normalizeEntryCards(){document.querySelectorAll('#screen .wtile,#sheet .wtile,#screen .sc,#screen .wcard').forEach(card=>{const theme=entryTheme(card.getAttribute('onclick'),card.style.background);card.style.background=theme.bg;card.style.color=theme.ink;if(!card.matches('.wtile'))return;if(!card.querySelector(':scope > .entry-arrow,:scope > .go')){const arrow=document.createElement('span');arrow.className='go entry-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML=ic('arrow',18);card.appendChild(arrow)}})}
 let entryLabelCanvas=null;
 function fitEntryLabels(){document.querySelectorAll('#screen .wtile .b,#screen .wtile .wsub,#screen .sc .t,#screen .sc .roles,#screen .wcard .b,#screen .wcard .xs,#screen .control-title,#sheet .wtile .b,#sheet .wtile .wsub').forEach(e=>{
   if(!e.offsetParent||!e.clientWidth)return;if(e.dataset.entryBaseSize===undefined)e.dataset.entryBaseSize=e.style.fontSize;e.style.fontSize=e.dataset.entryBaseSize;const cs=getComputedStyle(e),base=parseFloat(cs.fontSize);
@@ -409,8 +414,21 @@ function chatMsgsHTML(c){const ms=chMsgs(c.id).slice(-300);let last=0;
       trs.map(([l,t])=>`<div style="margin-top:6px;padding-top:6px;border-top:1px dashed ${mine?'rgba(255,255,255,.45)':'var(--line)'};font-size:14px;opacity:.92;white-space:pre-wrap;word-break:break-word"><span style="font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px;margin-right:5px;background:${mine?'rgba(255,255,255,.22)':'var(--soft)'}" data-notr>${l==='zh'?'中':l==='en'?'EN':esc(l.toUpperCase())}</span>${esc(t)} <button class="pill speech-read" data-read-id="${esc(m.id)}" data-read-lang="${esc(l)}" aria-pressed="${speechReading(m.id,l)}" style="padding:2px 8px" onclick="event.stopPropagation();msgSpeak('${m.id}','${l}')">${speechButtonContent(m.id,l)}</button></div>`).join('')+(m.text&&S.translationBusy?.[meId()+':'+m.id]?`<div class="voice-status">${L('正在翻译…','Translating…')}</div>`:m.text&&S.translationErrors?.[meId()+':'+m.id]?`<div class="voice-status">${L('翻译未完成，原文已保留','Translation incomplete; original retained')}</div><div class="voice-actions"><button class="pill" onclick="event.stopPropagation();msgRetranslate('${m.id}')">${L('重试翻译','Retry translation')}</button></div>`:'');
     return h+`<div class="row chat-message ${mine?'is-mine':''}">${avatar(m.by,40)}<div class="chat-message-content">${mine||c.type==='dm'?'':`<div class="xs muted" style="margin:0 0 2px 4px">${esc(userName(m.by))}</div>`}
       <div class="chat-bubble${m.voice?' chat-voice-bubble':''}" ${m.voice?`style="width:${chatVoiceWidth(m.dur)}px"`:''} role="button" tabindex="0" aria-label="${L('长按打开消息菜单','Hold for message options')}" onpointerdown="chatMessageHold('${m.id}',event)" onpointermove="chatMessageMove(event)" onpointerup="chatMessageEnd()" onpointercancel="chatMessageEnd()" oncontextmenu="event.preventDefault();chatMessageEnd();msgMenu('${m.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();msgMenu('${m.id}')}">${body}</div>${readReceiptHTML(m,c)}</div></div>`}).join('')||`<div class="sm muted" style="text-align:center;margin-top:40px">${L('说点什么吧','Say hello')}</div>`}
+/* Follow the latest messages on entry, but preserve deliberate history reading. */
+let chatViewportBinding=null;
+function chatBindViewport(opening=false){const previous=chatViewportBinding;previous?.dispose();chatViewportBinding=null;if(S.view!=='chat_room'||!S.me)return;const sc=$('#screen'),box=$('#msgs');if(!sc||!box)return;const key=meId()+'|'+S.chId,state={key,sc,box,followTail:!!opening||!previous||previous.key!==key||previous.followTail};
+ const active=()=>chatViewportBinding===state&&S.view==='chat_room'&&meId()+'|'+S.chId===key;
+ const align=()=>{if(active()&&state.followTail)sc.scrollTop=sc.scrollHeight};
+ const resize=()=>{align();requestAnimationFrame(align)};
+ const scroll=()=>{if(active())state.followTail=sc.scrollHeight-sc.scrollTop-sc.clientHeight<80};
+ sc.addEventListener('scroll',scroll,{passive:true});box.addEventListener('load',resize,true);
+ const observer=window.ResizeObserver?new ResizeObserver(resize):null;observer?.observe(box);observer?.observe(sc);
+ state.dispose=()=>{observer?.disconnect();sc.removeEventListener('scroll',scroll);box.removeEventListener('load',resize,true)};
+ state.align=resize;chatViewportBinding=state;if(state.followTail)resize();
+}
+function chatScrollLatest(){const state=chatViewportBinding;if(state&&state.key===meId()+'|'+S.chId){state.followTail=true;state.align()}else if(S.view==='chat_room'){const sc=$('#screen');if(sc)sc.scrollTop=sc.scrollHeight}}
 function chatPaint(){if(S.view!=='chat_room')return;const box=$('#msgs'),sc=$('#screen');if(!box)return;const c=chGet(S.chId);if(!c)return;
-  const atBottom=sc.scrollHeight-sc.scrollTop-sc.clientHeight<120;const html=chatMsgsHTML(c);if(box._chatHTML!==html){box.innerHTML=html;box._chatHTML=html;decorateActions()}chMarkRead(c.id);updateUnreadBadge();if(atBottom)sc.scrollTop=sc.scrollHeight}
+  const atBottom=chatViewportBinding?.key===meId()+'|'+c.id?chatViewportBinding.followTail:sc.scrollHeight-sc.scrollTop-sc.clientHeight<120;const html=chatMsgsHTML(c);if(box._chatHTML!==html){box.innerHTML=html;box._chatHTML=html;decorateActions()}chMarkRead(c.id);updateUnreadBadge();if(atBottom)chatScrollLatest()}
 function chBtns(){const has=!!(($('#cIn')||{}).value||'').trim();const p=$('#cPlus'),s=$('#cSend');if(p)p.style.display=has?'none':'flex';if(s)s.style.display=has?'flex':'none'}
 function chIns(t){const i=$('#cIn');const p=i.selectionStart||i.value.length;i.value=i.value.slice(0,p)+t+i.value.slice(p);S.cDraft=i.value;chBtns();i.focus()}
 function chAt(i){const c=chGet(S.chId);if(!c||c.type==='dm'||!i.value.endsWith('@'))return;const us=(c.mem||DB.all('users').map(u=>u.id)).filter(u=>u!==meId());
@@ -418,7 +436,7 @@ function chAt(i){const c=chGet(S.chId);if(!c||c.type==='dm'||!i.value.endsWith('
 function chAtPick(u){closeSheet(true);const i=$('#cIn');i.value=i.value+(u==='all'?L('所有人','all'):userName(u))+' ';S.cDraft=i.value;S.cAt=[...(S.cAt||[]),u];i.focus()}
 function chPost(o,ch=S.chId){const c=chGet(ch);if(!c)return;if(c.id===CH_ALL&&!DB.get('chat',CH_ALL))DB.put('chat',{id:CH_ALL,type:'all',mem:null,t:Date.now()});
   DB.put('msg',{ch:c.id,mem:c.mem||null,t:Date.now(),lg:S.lang,...o});DB.put('chat',{...(DB.get('chat',c.id)||c),lt:Date.now()},{quiet:true});
-  S.cReply=null;const r=$('#cReply');if(r)r.style.display='none';chatPaint();const sc=$('#screen');sc.scrollTop=sc.scrollHeight}
+  S.cReply=null;const r=$('#cReply');if(r)r.style.display='none';chatPaint();if(S.view==='chat_room'&&S.chId===c.id)chatScrollLatest()}
 function chSend(){const i=$('#cIn');const t=(i.value||'').trim();if(!t)return;const rp=S.cReply?{id:S.cReply.id,by:S.cReply.by,text:(S.cReply.text||'').slice(0,80)}:null;
   const id=uid('ms');chPost({id,text:t,reply:rp,at:S.cAt||[]});i.value='';S.cDraft='';S.cAt=[];i.style.height='42px';chBtns();i.focus();
   translateMessage(id,t)}
@@ -773,7 +791,7 @@ function setupBox(){const s=DB.get('settings','app')||{};const done=LS.get('setu
    <div class="xs muted" style="margin-top:4px">${L('按顺序完成这几步，就可以正式开单了','Finish these steps and you are ready to go')}</div>
    ${steps.map((x,i)=>`<div class="li" onclick="${x[2]}"><span style="width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;${x[0]?'background:var(--green);color:#fff':'background:var(--soft);color:var(--ink)'}">${x[0]?'✓':i+1}</span><span class="sm ${x[0]?'muted':'b'}" style="flex:1;${x[0]?'text-decoration:line-through':''}">${x[1]}</span>${x[0]?'':ic('chev',14)}</div>`).join('')}
    <div style="text-align:right;margin-top:6px"><a class="xs muted" style="cursor:pointer" onclick="LS.set('setupDone',1);render(false)">${L('不再显示','Hide')}</a></div></div>`}
-function deptBoard(F,x){const card=(role,lines,fn)=>`<div class="box dcard ${role==='sales'?'dk':''}" style="--dc:${ROLE_COLOR[role]}" onclick="${fn}"><div class="row between"><b class="dtt one">${roleName(role)}</b>${ic('chev',14)}</div>${lines.map(l=>`<div class="row between" style="margin-top:7px;gap:6px"><span class="xs one dl">${l[0]}</span><b class="sm ${l[2]?'dwarn':''}" data-notr style="white-space:nowrap">${l[1]}</b></div>`).join('')}</div>`;
+function deptBoard(F,x){const card=(role,lines,fn)=>`<div class="box dcard ${role==='sales'?'dk':''}" style="--dc:${({buyer:'#5B83F5',sales:'#F9CF49',keeper:'#CFE66D',acct:'#9D7BF7',cashier:'#F15C50'})[role]||'#292929'};color:#202024" onclick="${fn}"><div class="row between"><b class="dtt one">${roleName(role)}</b>${ic('chev',14)}</div>${lines.map(l=>`<div class="row between" style="margin-top:7px;gap:6px"><span class="xs one dl">${l[0]}</span><b class="sm ${l[2]?'dwarn':''}" data-notr style="white-space:nowrap">${l[1]}</b></div>`).join('')}</div>`;
   const mon=+new Date(new Date().getFullYear(),new Date().getMonth(),1);const poM=DB.all('po').filter(p=>p.t>=mon&&p.status!=='draft'&&p.status!=='cancel').reduce((a,p)=>a+docTotal(p),0);
   return `<div class="sec-h"><span>${L('各部门进展','Department progress')} <span class="xs muted" style="font-weight:600">${L('金额单位','in')} <span data-notr>${esc(CUR())}</span></span></span><a onclick="go('report')">${L('报表','Reports')} ›</a></div><div class="dgrid">
    ${card('buyer',[[L('本月采购额','Purchases, month'),numK(poM)],[L('在途采购单','Open POs'),x.toRecv],[L('库存不足','Low stock'),x.low,x.low?'red':'']],"S.docSeg='po';S.docF='all';tab('docs')")}
@@ -1995,6 +2013,7 @@ async function chatFileOpen(id){const m=DB.get('msg',id);if(!m?.file||m.rc)retur
 async function chatFileExport(id,share){const f=chatFileCache.get(meId()+':'+id);if(!f)return chatFileOpen(id);try{const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0)),file=new File([bytes],f.name,{type:f.type});if(share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:f.name});return}const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},60000);toast(L('已保存，请从下载列表选择应用打开','Saved; choose an app from your downloads'),false)}catch(e){if(e.name!=='AbortError')toast(String(e.message||e))}}
 
 boot().catch(e=>{console.error('Application startup failed',e);const screen=$('#screen');if(screen)screen.innerHTML=`<div class="pad"><div class="box"><h3>${L('暂时无法启动','Unable to start')}</h3><p>${L('请检查网络后重试；已保存的数据保留在设备上。','Check the connection and retry. Saved device data is retained.')}</p><button class="bigbtn" onclick="location.reload()">${L('重新打开','Retry')}</button></div></div>`});
+
 
 
 
