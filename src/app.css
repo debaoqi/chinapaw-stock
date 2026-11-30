@@ -484,8 +484,8 @@ body.chat-ui:not(.web) .tnav button.on .tl{font-weight:var(--weight-heading)}
 .chat-list-heading{align-items:flex-start}.chat-list-heading>.chat-person-label{flex:1}.chat-list-heading>.chat-time{flex:none}
 .chat-colleague-label:has(>.chat-person-label){white-space:normal;overflow:visible}
 
-/* A page-colored 3px rim separates the overlapping color surfaces. */
-.wtile,.sc,.wcard,.dcard{border:3px solid var(--entry-border-bg,var(--bg))}
+/* A page-colored 5px rim separates the overlapping color surfaces. */
+.wtile,.sc,.wcard,.dcard{border:5px solid var(--entry-border-bg,var(--bg))}
 body.chat-ui #sheet{--entry-border-bg:#f7f7f7}
 
 /* Stock count actions and totals stay horizontal at phone widths. */

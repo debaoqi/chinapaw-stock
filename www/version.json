@@ -1,6 +1,6 @@
 {
-  "version": "1.15.13",
-  "build": 49,
+  "version": "1.15.14",
+  "build": 50,
   "date": "2026-11-30",
   "force": false,
   "minNative": 12,
@@ -10,12 +10,10 @@
   "apkExt": "https://cdn.jsdelivr.net/gh/debaoqi/chinapaw-stock@main/www/app/ChinaPawStock.apk",
   "notes": {
     "zh": [
-      "盘点按钮简化为开始盘点，保留仓库冻结功能",
-      "商品数和差异数移至上方横排，底部仅显示提交审核"
+      "所有功能色块的页面底色边线加粗至5px，保留叠加效果"
     ],
     "en": [
-      "Shorten Start count while preserving warehouse freezing",
-      "Move item and difference totals above the list in a horizontal row"
+      "Increase page-colored feature card borders to 5px while preserving overlap"
     ]
   }
 }
