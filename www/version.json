@@ -1,6 +1,6 @@
 {
-  "version": "1.15.15",
-  "build": 51,
+  "version": "1.15.16",
+  "build": 52,
   "date": "2026-11-30",
   "force": false,
   "minNative": 12,
@@ -10,10 +10,10 @@
   "apkExt": "https://cdn.jsdelivr.net/gh/debaoqi/chinapaw-stock@main/www/app/ChinaPawStock.apk",
   "notes": {
     "zh": [
-      "物流跟踪卡片统一5px页面底色边框，完整显示叠加分隔线"
+      "修复物流卡片被误套用普通按钮细边框，恢复统一5px页面底色边线"
     ],
     "en": [
-      "Match logistics card borders to the 5px page-colored feature card borders"
+      "Fix logistics cards incorrectly receiving thin action-button borders"
     ]
   }
 }
