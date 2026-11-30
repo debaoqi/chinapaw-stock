@@ -486,6 +486,15 @@ body.chat-ui .tnav button.on .tl{font-weight:var(--weight-heading)}
 /* Compact feature typography; preserve chat and form text sizing. */
 .wtile .wti,.sc .ic,.wcard .qi{width:36px;height:36px}.wtile .go,.sc .go,.wcard .go{width:32px;height:32px}.sc .roles,.wcard .xs,.wcard .muted{color:inherit;opacity:.82}.dcard .dtt{font-size:14px}
 
+/* Shingled feature cards: the next rounded card covers only the bottom color band. */
+.wtiles,body.web .wtiles{gap:0;isolation:isolate}
+.wtiles>.wtile,.entry-stack>.wtile,.entry-stack>.wcard{position:relative;min-height:104px;padding-bottom:30px}
+.wtiles>.wtile+.wtile,.entry-stack>.wtile+.wtile{margin-top:-14px}
+.entry-stack{gap:0!important;isolation:isolate}
+.entry-stack>.wtiles{margin-top:0}
+.entry-stack>.wtile+.wtiles,.entry-stack>.wcard:not(:first-child){margin-top:-14px}
+@media(min-width:1100px){body.web .wtiles{column-gap:14px}body.web .wtiles>.wtile+.wtile{margin-top:0}body.web .wtiles>.wtile:nth-child(n+3){margin-top:-14px}}
+
 </style>
 </head>
 <body class="">
@@ -505,7 +514,7 @@ window.TR_ALL=[" (not in balance)", " (optional)", " (required)", " change(s) re
 /* ================= 华宝进销存 · ChinaPaw Stock — 核心（用户端与管理后台共用） =================
    结构与 ChinaPaw 一致：单文件网页应用 + version.json 热更新 + 可选 Supabase 云端（只通过 RPC 读写）。
    未配置云端时以“本机演示模式”运行（数据存于本机 localStorage），配置后自动切换为多人实时同步。 */
-const APP_VER='1.15.8',APP_BUILD=44;
+const APP_VER='1.15.9',APP_BUILD=45;
 const CFG=window.JXC_CONFIG||{};
 let SK=window.JXC_SESS||'sess';/* 用户端与管理后台各自保存登录状态 */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1565,7 +1574,7 @@ V.home=()=>{const me=S.me,r=me.role;const today=dayStart();
    <div class="row gap6" style="margin-top:16px;flex-wrap:wrap;row-gap:6px;min-width:0"><span class="sm muted" style="flex:none">${greet()} · </span>${nmP(me.name)===userTitle(me)?'':`<b class="sm one" style="flex:none;max-width:40%">${esc(nmP(me.name))}</b>`}<span class="badge ${ROLES[r].c}" style="flex:none;max-width:100%">${esc(userTitle(me))}</span><span class="xs muted one">${esc(whName(me.wh))}</span></div>
    ${can('mgmt')?setupBox():''}${!DB.all('products').length&&r!=='gm'?startBox():''}
    ${r==='gm'?deptBoard(F,{sales,toShip,toRecv,low,transit,exc,tk}):''}
-   <div style="display:flex;flex-direction:column;gap:12px;margin-top:18px">${big.join('')}${tiles.length?`<div class="wtiles">${tiles.join('')}</div>`:''}
+   <div class="entry-stack" style="display:flex;flex-direction:column;gap:12px;margin-top:18px">${big.join('')}${tiles.length?`<div class="wtiles">${tiles.join('')}</div>`:''}
     ${can('logi')?`<div class="wcard" onclick="tab('logi')"><div class="qi">${ic('truck')}</div><div style="flex:1;min-width:0"><div class="b fit" style="font-size:16px;white-space:nowrap">${L('物流跟踪与服务','Logistics & services')}</div>
      <div class="sm muted one">${L(`在途 ${transit} · 派送中 ${deliv} · 异常 ${exc}`,`In transit ${transit} · Out for delivery ${deliv} · Exceptions ${exc}`)}</div><div class="xs b one" style="margin-top:2px">${L('运费估算 · 预约提货 · 承运商查询','Freight quote · booking · carrier tracking')}</div></div><div class="go">${ic('arrow',16)}</div></div>`:''}
    </div>

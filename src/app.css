@@ -467,3 +467,12 @@ body.chat-ui .tnav button.on .tl{font-weight:var(--weight-heading)}
 
 /* Compact feature typography; preserve chat and form text sizing. */
 .wtile .wti,.sc .ic,.wcard .qi{width:36px;height:36px}.wtile .go,.sc .go,.wcard .go{width:32px;height:32px}.sc .roles,.wcard .xs,.wcard .muted{color:inherit;opacity:.82}.dcard .dtt{font-size:14px}
+
+/* Shingled feature cards: the next rounded card covers only the bottom color band. */
+.wtiles,body.web .wtiles{gap:0;isolation:isolate}
+.wtiles>.wtile,.entry-stack>.wtile,.entry-stack>.wcard{position:relative;min-height:104px;padding-bottom:30px}
+.wtiles>.wtile+.wtile,.entry-stack>.wtile+.wtile{margin-top:-14px}
+.entry-stack{gap:0!important;isolation:isolate}
+.entry-stack>.wtiles{margin-top:0}
+.entry-stack>.wtile+.wtiles,.entry-stack>.wcard:not(:first-child){margin-top:-14px}
+@media(min-width:1100px){body.web .wtiles{column-gap:14px}body.web .wtiles>.wtile+.wtile{margin-top:0}body.web .wtiles>.wtile:nth-child(n+3){margin-top:-14px}}

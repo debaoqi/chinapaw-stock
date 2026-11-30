@@ -1,6 +1,6 @@
 {
-  "version": "1.15.8",
-  "build": 44,
+  "version": "1.15.9",
+  "build": 45,
   "date": "2026-11-30",
   "force": false,
   "minNative": 12,
@@ -10,12 +10,12 @@
   "apkExt": "https://cdn.jsdelivr.net/gh/debaoqi/chinapaw-stock@main/www/app/ChinaPawStock.apk",
   "notes": {
     "zh": [
-      "打开聊天自动显示最新记录，图片加载后保持底部位置",
-      "功能卡片采用新配色，缩小字号并区分相近入口"
+      "功能色块采用参考图的上下圆角色块叠加效果",
+      "仅叠加底部色带，标题、说明和按钮完整可见"
     ],
     "en": [
-      "Open chats at the latest messages and follow media layout changes",
-      "Refresh feature card colors and use more compact typography"
+      "Overlap rounded feature cards to match the reference",
+      "Only the lower color band overlaps; labels and actions stay visible"
     ]
   }
 }

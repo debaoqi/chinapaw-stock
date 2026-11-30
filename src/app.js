@@ -315,7 +315,7 @@ V.home=()=>{const me=S.me,r=me.role;const today=dayStart();
    <div class="row gap6" style="margin-top:16px;flex-wrap:wrap;row-gap:6px;min-width:0"><span class="sm muted" style="flex:none">${greet()} · </span>${nmP(me.name)===userTitle(me)?'':`<b class="sm one" style="flex:none;max-width:40%">${esc(nmP(me.name))}</b>`}<span class="badge ${ROLES[r].c}" style="flex:none;max-width:100%">${esc(userTitle(me))}</span><span class="xs muted one">${esc(whName(me.wh))}</span></div>
    ${can('mgmt')?setupBox():''}${!DB.all('products').length&&r!=='gm'?startBox():''}
    ${r==='gm'?deptBoard(F,{sales,toShip,toRecv,low,transit,exc,tk}):''}
-   <div style="display:flex;flex-direction:column;gap:12px;margin-top:18px">${big.join('')}${tiles.length?`<div class="wtiles">${tiles.join('')}</div>`:''}
+   <div class="entry-stack" style="display:flex;flex-direction:column;gap:12px;margin-top:18px">${big.join('')}${tiles.length?`<div class="wtiles">${tiles.join('')}</div>`:''}
     ${can('logi')?`<div class="wcard" onclick="tab('logi')"><div class="qi">${ic('truck')}</div><div style="flex:1;min-width:0"><div class="b fit" style="font-size:16px;white-space:nowrap">${L('物流跟踪与服务','Logistics & services')}</div>
      <div class="sm muted one">${L(`在途 ${transit} · 派送中 ${deliv} · 异常 ${exc}`,`In transit ${transit} · Out for delivery ${deliv} · Exceptions ${exc}`)}</div><div class="xs b one" style="margin-top:2px">${L('运费估算 · 预约提货 · 承运商查询','Freight quote · booking · carrier tracking')}</div></div><div class="go">${ic('arrow',16)}</div></div>`:''}
    </div>
