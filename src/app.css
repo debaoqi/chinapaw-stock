@@ -487,3 +487,12 @@ body.chat-ui:not(.web) .tnav button.on .tl{font-weight:var(--weight-heading)}
 /* A page-colored 3px rim separates the overlapping color surfaces. */
 .wtile,.sc,.wcard,.dcard{border:3px solid var(--entry-border-bg,var(--bg))}
 body.chat-ui #sheet{--entry-border-bg:#f7f7f7}
+
+/* Stock count actions and totals stay horizontal at phone widths. */
+.take-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.take-actions>.bigbtn{margin:0;height:44px;min-height:44px;padding:8px 10px;font-size:14px;line-height:20px;white-space:nowrap;gap:8px}
+.take-actions>.bigbtn:disabled{cursor:not-allowed}
+.take-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px}
+.take-summary>div{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:10px 12px;background:var(--card);border:1px solid var(--surface-line);border-radius:14px;white-space:nowrap}
+.take-summary span{font-size:12px;color:var(--muted);white-space:nowrap}.take-summary b{font-size:18px;line-height:24px;white-space:nowrap}
+.take-submit>.bigbtn{min-width:0;font-size:16px;white-space:nowrap}
