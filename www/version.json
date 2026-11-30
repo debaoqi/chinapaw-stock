@@ -1,6 +1,6 @@
 {
-  "version": "1.15.10",
-  "build": 46,
+  "version": "1.15.12",
+  "build": 48,
   "date": "2026-11-30",
   "force": false,
   "minNative": 12,
@@ -10,12 +10,12 @@
   "apkExt": "https://cdn.jsdelivr.net/gh/debaoqi/chinapaw-stock@main/www/app/ChinaPawStock.apk",
   "notes": {
     "zh": [
-      "修复消息页面覆盖后台深色侧栏的问题",
-      "后台导航统一深色背景、浅色文字和绿色选中项"
+      "叠加功能色块添加3px页面底色边线，保留层叠与分隔效果",
+      "消息列表、聊天标题及同事职位随语言切换，保留真实姓名"
     ],
     "en": [
-      "Prevent chat mobile navigation styles from overriding the desktop sidebar",
-      "Keep dark sidebar, light labels and green active items across desktop pages"
+      "Add 3px page-colored borders to overlapping feature cards",
+      "Localize staff positions across chat while preserving personal names"
     ]
   }
 }

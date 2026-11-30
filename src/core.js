@@ -1,7 +1,7 @@
 /* ================= 华宝进销存 · ChinaPaw Stock — 核心（用户端与管理后台共用） =================
    结构与 ChinaPaw 一致：单文件网页应用 + version.json 热更新 + 可选 Supabase 云端（只通过 RPC 读写）。
    未配置云端时以“本机演示模式”运行（数据存于本机 localStorage），配置后自动切换为多人实时同步。 */
-const APP_VER='1.15.10',APP_BUILD=46;
+const APP_VER='1.15.12',APP_BUILD=48;
 const CFG=window.JXC_CONFIG||{};
 let SK=window.JXC_SESS||'sess';/* 用户端与管理后台各自保存登录状态 */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -118,7 +118,15 @@ const ROLE_ORDER=['chair','gm','ops','buyer','sales','field','keeper','acct','ca
 function can(p,u){u=u||S.me;if(p==='att')return !!u&&!!ROLES[u.role]&&u.role!=='chair';if(p==='mgmt')return !!u&&(['chair','gm'].includes(u.role)||u.admin===true);if(p==='_exps')return can('exp_approve',u)||own('exp_book',u)||own('fin_pay',u);if(p==='_pt')return can('customer_manage',u)||can('supplier_manage',u)||can('customer_request',u);if(p==='_recv')return can('po_prepare',u)||can('po_recv',u);if(p==='_docs')return can('po',u)||can('so',u)||can('po_recv',u)||can('so_ship',u)||can('take',u)||can('docs_view',u)||can('so_fin',u);if(!u)return false;const r=ROLES[u.role];if(!r)return false;return r.p==='*'||r.p.includes(p)}
 /* 职位本身的权限（不含总经理的“全部权限”）：财务复核、出纳付款等环节只属于对应职位，互相制约 */
 const own=(p,u)=>{u=u||S.me;if(p==='att')return !!u&&!!ROLES[u.role]&&u.role!=='chair';const r=u&&ROLES[u.role];return !!r&&(['chair','gm'].includes(u.role)||r.p!=='*'&&r.p.includes(p))};
-const roleName=r=>nm(ROLES[r]||{zh:r,en:r});
+/* Core position labels are available offline for common working languages. */
+const ROLE_LOCALE={
+ fr:{chair:'Président',gm:'Directeur général',ops:'Responsable des opérations',buyer:'Responsable des achats',sales:'Responsable commercial',field:'Commercial',keeper:'Responsable d’entrepôt',acct:'Comptable',cashier:'Caissier',clerk:'Employé administratif'},
+ pt:{chair:'Presidente',gm:'Diretor-geral',ops:'Gerente de operações',buyer:'Gerente de compras',sales:'Gerente de vendas',field:'Vendedor',keeper:'Responsável pelo armazém',acct:'Contabilista',cashier:'Caixa',clerk:'Assistente administrativo'},
+ ar:{chair:'رئيس مجلس الإدارة',gm:'المدير العام',ops:'مدير العمليات',buyer:'مدير المشتريات',sales:'مدير المبيعات',field:'مندوب مبيعات',keeper:'مسؤول المستودع',acct:'محاسب',cashier:'أمين الصندوق',clerk:'موظف إداري'},
+ sw:{chair:'Mwenyekiti',gm:'Meneja Mkuu',ops:'Meneja wa Uendeshaji',buyer:'Meneja wa Ununuzi',sales:'Meneja wa Mauzo',field:'Muuzaji',keeper:'Meneja wa Ghala',acct:'Mhasibu',cashier:'Karani wa Fedha',clerk:'Karani wa Ofisi'}
+};
+const ROLE_ALIASES={buyer:['采购主管','采购经理'],keeper:['仓库主管','库管','仓库管理员'],field:['外勤人员','销售员','业务员'],sales:['销售主管','销售经理'],clerk:['内勤','内勤人员']};
+const roleName=r=>ROLE_LOCALE[S.lang]?.[r]||nm(ROLES[r]||{zh:r,en:r});
 /* 由账号代码识别部门：111111 / 111111-3 → 总经理 …… */
 /* 部门：每个部门有基本职位，也可以新增职位（新职位的权限参照本部门的一个基本职位） */
 const DEPTS=[{id:'gmo',zh:'总经办',en:"GM's office",roles:['chair','gm','ops']},{id:'pur',zh:'采购部',en:'Purchasing',roles:['buyer','clerk']},{id:'sal',zh:'销售部',en:'Sales',roles:['sales','field']},{id:'whs',zh:'仓储部',en:'Warehouse',roles:['keeper']},{id:'fin',zh:'财务部',en:'Finance',roles:['acct','cashier']}];
@@ -128,7 +136,11 @@ const deptName=d=>nm(typeof d==='string'?DEPTS.find(x=>x.id===d)||{zh:d,en:d}:d)
 function positions(){const s=(typeof DB!=='undefined'&&DB.get('settings','app'))||null;if(S.me&&s&&Array.isArray(s.positions)){if(JSON.stringify(s.positions)!==JSON.stringify(LS.get('pos',[])))LS.set('pos',s.positions);return s.positions}
   if(!S.me&&DB.cloud)return LS.get('pos',[]);return s&&Array.isArray(s.positions)?s.positions:LS.get('pos',[])}
 const posById=id=>positions().find(p=>p.id===id&&!p.del);
-const userTitle=u=>{if(u&&['chair','gm'].includes(u.role))return roleName(u.role);const p=u&&u.pos&&posById(u.pos);return p&&p.role===u.role?nm(p.n):roleName(u&&u.role)};
+function positionName(p,role){const n=p?.n||{};if(S.lang==='zh')return nm(n)||roleName(role);if(typeof n==='object'&&n[S.lang]&&(!/[\u3400-\u9fff]/.test(n[S.lang])))return n[S.lang];const en=typeof n==='object'?n.en:n;if(en&&/[A-Za-z]/.test(en)&&!/[\u3400-\u9fff]/.test(en))return S.lang==='en'?en:tr(en);return roleName(role)}
+const userTitle=u=>{if(u&&['chair','gm'].includes(u.role))return roleName(u.role);const p=u&&u.pos&&posById(u.pos);return p&&p.role===u.role?positionName(p,u.role):roleName(u&&u.role)};
+function userDisplayName(u){if(!u)return '—';const name=nmP(u.name).trim(),p=u.pos&&posById(u.pos),values=u.name&&typeof u.name==='object'?Object.values(u.name):[name],aliases=[ROLES[u.role]?.zh,ROLES[u.role]?.en,...(ROLE_ALIASES[u.role]||[]),...(p&&p.role===u.role?(p.n&&typeof p.n==='object'?Object.values(p.n):[p.n]):[])].filter(Boolean);const real=values.map(v=>String(v||'').trim()).filter(v=>v&&!aliases.includes(v));return real.length?(aliases.includes(name)?real[0]:name||real[0]):userTitle(u)}
+function userIdentity(u){const name=userDisplayName(u),title=userTitle(u);return title&&name!==title?name+'（'+title+'）':name}
+
 /* 自动生成账号代码：部门代码，已被使用就用“部门代码-序号” */
 function nextCode(role,except){const b=ROLES[role].code;const used=new Set(DB.all('users').filter(u=>u.id!==except).map(u=>String(u.code)));if(!used.has(b))return b;let n=1;while(used.has(b+'-'+n))n++;return b+'-'+n}
 function roleOfCode(code){const m=/^(\d{6})(?:-(\d{1,3}))?$/.exec(String(code||'').trim());if(!m)return null;return ROLE_ORDER.find(k=>ROLES[k].code===m[1])||null}
