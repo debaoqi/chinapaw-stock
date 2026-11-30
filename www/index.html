@@ -504,6 +504,7 @@ body.chat-ui:not(.web) .tnav button.on .tl{font-weight:var(--weight-heading)}
 
 /* A page-colored 5px rim separates the overlapping color surfaces. */
 .wtile,.sc,.wcard,.dcard{border:5px solid var(--entry-border-bg,var(--bg))}
+.entry-stack>.wcard{width:100%;min-width:0;border:5px solid var(--entry-border-bg,var(--bg));background-clip:padding-box;z-index:1}
 body.chat-ui #sheet{--entry-border-bg:#f7f7f7}
 
 /* Stock count actions and totals stay horizontal at phone widths. */
@@ -534,7 +535,7 @@ window.TR_ALL=[" (not in balance)", " (optional)", " (required)", " change(s) re
 /* ================= 华宝进销存 · ChinaPaw Stock — 核心（用户端与管理后台共用） =================
    结构与 ChinaPaw 一致：单文件网页应用 + version.json 热更新 + 可选 Supabase 云端（只通过 RPC 读写）。
    未配置云端时以“本机演示模式”运行（数据存于本机 localStorage），配置后自动切换为多人实时同步。 */
-const APP_VER='1.15.14',APP_BUILD=50;
+const APP_VER='1.15.15',APP_BUILD=51;
 const CFG=window.JXC_CONFIG||{};
 let SK=window.JXC_SESS||'sess';/* 用户端与管理后台各自保存登录状态 */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];

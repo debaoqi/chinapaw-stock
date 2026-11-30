@@ -486,6 +486,7 @@ body.chat-ui:not(.web) .tnav button.on .tl{font-weight:var(--weight-heading)}
 
 /* A page-colored 5px rim separates the overlapping color surfaces. */
 .wtile,.sc,.wcard,.dcard{border:5px solid var(--entry-border-bg,var(--bg))}
+.entry-stack>.wcard{width:100%;min-width:0;border:5px solid var(--entry-border-bg,var(--bg));background-clip:padding-box;z-index:1}
 body.chat-ui #sheet{--entry-border-bg:#f7f7f7}
 
 /* Stock count actions and totals stay horizontal at phone widths. */

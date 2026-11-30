@@ -1,6 +1,6 @@
 {
-  "version": "1.15.14",
-  "build": 50,
+  "version": "1.15.15",
+  "build": 51,
   "date": "2026-11-30",
   "force": false,
   "minNative": 12,
@@ -10,10 +10,10 @@
   "apkExt": "https://cdn.jsdelivr.net/gh/debaoqi/chinapaw-stock@main/www/app/ChinaPawStock.apk",
   "notes": {
     "zh": [
-      "所有功能色块的页面底色边线加粗至5px，保留叠加效果"
+      "物流跟踪卡片统一5px页面底色边框，完整显示叠加分隔线"
     ],
     "en": [
-      "Increase page-colored feature card borders to 5px while preserving overlap"
+      "Match logistics card borders to the 5px page-colored feature card borders"
     ]
   }
 }
