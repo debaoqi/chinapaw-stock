@@ -352,10 +352,10 @@ body.chat-ui .sbar{background:#ededed;color:#111}
 body.chat-ui #screen>.fade{animation:none}
 body.chat-ui .icbtn{background:transparent;box-shadow:none;border-radius:0;color:#111}
 body.chat-ui .av{border-radius:5px!important;box-shadow:none}
-body.chat-ui .tnav{background:#f7f7f7;backdrop-filter:none;border-top:1px solid #ddd;padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
-body.chat-ui .tnav .tl{font-size:11.5px;font-weight:var(--weight-strong)}
-body.chat-ui .tnav button.on{color:#07b75a}
-body.chat-ui .tnav .cnt{background:#fa5151;font-weight:var(--weight-heading)}
+body.chat-ui:not(.web) .tnav{background:#f7f7f7;backdrop-filter:none;border-top:1px solid #ddd;padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+body.chat-ui:not(.web) .tnav .tl{font-size:11.5px;font-weight:var(--weight-strong)}
+body.chat-ui:not(.web) .tnav button.on{color:#07b75a}
+body.chat-ui:not(.web) .tnav .cnt{background:#fa5151;font-weight:var(--weight-heading)}
 body.chat-ui .chat-home{padding:0}
 .chat-home-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:6;height:54px;padding:0 12px;background:#ededed}
 .chat-home-head .ptitle{font-size:var(--text-page-title)!important;font-weight:var(--weight-heading);margin:0;line-height:1.4}
@@ -453,7 +453,7 @@ body.chat-ui .phone:before{content:'';position:absolute;top:0;left:0;right:0;hei
 @media(min-width:520px){body.chat-ui:not(.web) .phone{--chat-top-inset:46px}}
 @media(min-width:769px){body.web.chat-ui #fixed>.chat-fixed-header{left:248px}}
 
-body.chat-ui .tnav button.on .tl{font-weight:var(--weight-heading)}
+body.chat-ui:not(.web) .tnav button.on .tl{font-weight:var(--weight-heading)}
 .chat-ui .chat-hide{font-size:var(--text-secondary);font-weight:var(--weight-strong)}
 .chat-ui .chat-home .sec-h{font-size:13px;font-weight:var(--weight-strong)}
 
@@ -514,7 +514,7 @@ window.TR_ALL=[" (not in balance)", " (optional)", " (required)", " change(s) re
 /* ================= 华宝进销存 · ChinaPaw Stock — 核心（用户端与管理后台共用） =================
    结构与 ChinaPaw 一致：单文件网页应用 + version.json 热更新 + 可选 Supabase 云端（只通过 RPC 读写）。
    未配置云端时以“本机演示模式”运行（数据存于本机 localStorage），配置后自动切换为多人实时同步。 */
-const APP_VER='1.15.9',APP_BUILD=45;
+const APP_VER='1.15.10',APP_BUILD=46;
 const CFG=window.JXC_CONFIG||{};
 let SK=window.JXC_SESS||'sess';/* 用户端与管理后台各自保存登录状态 */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
